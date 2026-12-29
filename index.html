@@ -34,6 +34,10 @@
   .kartu { text-align:center; }
   .tiket { border-top:6px solid var(--sambal); }
   .tiket b { font-size:22px; }
+  .qr { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; margin-top:12px; }
+  .qr div { background:#fff; border:2px dashed var(--kayu); border-radius:12px; padding:10px; text-align:center; font-weight:800; break-inside:avoid; }
+  .qr img { width:100%; }
+  @media print { header, .tenda, .noprint { display:none !important; } main { padding:0; } body { background:#fff; } .qr { grid-template-columns:repeat(3,1fr); } }
 </style>
 </head>
 <body>
@@ -177,20 +181,43 @@ function bayar(m) {
     server(muatDapur).bayarPesanan(pin, tagihan[m].map(p => p.no));
 }
 
+function muatAdmin() {
+  const s = sesi;
+  server(n => { if (s === sesi) tampilAdmin(n); }).getMeja(pin);
+}
+function tampilAdmin(n) {
+  $('keluar').hidden = false;
+  const dasar = location.origin + location.pathname;
+  let kartu = '';
+  for (let m = 1; m <= n; m++) {
+    const url = encodeURIComponent(dasar + '?meja=' + m);
+    kartu += `<div>Meja ${m}<img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=8&data=${url}" alt="QR Meja ${m}">Scan untuk pesan</div>`;
+  }
+  $('isi').innerHTML = `<div class="noprint"><label for="jumlah">Jumlah meja</label>
+    <input id="jumlah" type="number" min="1" max="100" value="${n}">
+    <button onclick="simpanMeja()">Buat QR</button> <button onclick="print()">Cetak</button></div>
+    <div class="qr">${kartu}</div>`;
+}
+function simpanMeja() {
+  const s = sesi;
+  server(n => { if (s === sesi) tampilAdmin(n); }).setMeja(pin, $('jumlah').value);
+}
+
 let pilihan = '';
 function pilihPeran() {
   $('label').textContent = 'Staf';
   $('judul').textContent = 'Area Staf';
   $('isi').innerHTML = `<p><button class="besar" onclick="mintaPin('dapur')">Dapur</button></p>
-    <p><button class="besar" onclick="mintaPin('kasir')">Kasir</button></p>`;
+    <p><button class="besar" onclick="mintaPin('kasir')">Kasir</button></p>
+    <p><button class="besar" onclick="mintaPin('admin')">Admin</button></p>`;
 }
 function mintaPin(p) {
   pilihan = p;
-  $('label').textContent = p === 'kasir' ? 'Kasir' : 'Dapur';
-  $('judul').textContent = p === 'kasir' ? 'Meja Pembayaran' : 'Antrean Masak';
+  $('label').textContent = { dapur: 'Dapur', kasir: 'Kasir', admin: 'Admin' }[p];
+  $('judul').textContent = { dapur: 'Antrean Masak', kasir: 'Meja Pembayaran', admin: 'ADMIN' }[p];
   $('isi').innerHTML = `<input id="pin" type="password" inputmode="numeric" placeholder="PIN ${p}">
     <button id="masuk">Masuk</button> <button onclick="pilihPeran()">Kembali</button>`;
-  $('masuk').onclick = () => { pin = $('pin').value; muatDapur(); };
+  $('masuk').onclick = () => { pin = $('pin').value; pilihan === 'admin' ? muatAdmin() : muatDapur(); };
   $('pin').onkeydown = e => { if (e.key === 'Enter') $('masuk').click(); };
 }
 
@@ -199,7 +226,7 @@ if (D.dapur || !D.meja) {
 } else {
   $('label').textContent = 'Meja ' + D.meja;
   $('hero').hidden = false;
-  server(a => { menu = a.menu; tampilMenu(); }).awal();
+  server(a => { $('judul').textContent = a.warung; menu = a.menu; tampilMenu(); }).awal();
 }
 </script>
 </body>
