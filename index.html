@@ -108,11 +108,13 @@ function tampilMenu() {
      <span id="q${i}">0</span>
      <button onclick="ubah(${i},1)" aria-label="Tambah">+</button></div></div>`).join('')
     + '<textarea id="catatan" placeholder="Catatan, misalnya: tidak pedas"></textarea>'
-    + (riwayat.length ? '<button class="besar" onclick="selesai()">Sudah cukup, selesai</button>' : '');
+    + (riwayat.some(r => !r.selesai) ? '<button class="besar" onclick="selesai()">Sudah cukup, selesai</button>' : '');
 }
 
 function selesai() {
   $('bawah').hidden = true;
+  riwayat.forEach(r => r.selesai = true);
+  try { sessionStorage.setItem('pesanan' + D.meja, JSON.stringify(riwayat)); } catch (e) {}
   const total = riwayat.reduce((t, r) => t + r.total, 0);
   $('isi').innerHTML = `<div class="kartu"><div class="ikon" style="margin:auto">🙏</div>
     <h2>Terima kasih, selamat makan!</h2>
