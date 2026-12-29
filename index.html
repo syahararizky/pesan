@@ -233,7 +233,7 @@ if (D.dapur || !D.meja) {
 } else {
   $('label').textContent = 'Meja ' + D.meja;
   $('hero').hidden = false;
-  server(a => { $('judul').textContent = a.warung; menu = a.menu; tampilMenu(); }).awal();
+  server(a => { menu = a.menu; tampilMenu(); }).awal();
 }
 </script>
 </body>
