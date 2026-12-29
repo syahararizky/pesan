@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pesan makanan</title>
+<style>
+  :root { --daun:#1f5c3f; --sambal:#c8361d; --kertas:#f3f7f2; --tinta:#17241d; }
+  body { margin:0; font-family:system-ui,sans-serif; background:var(--kertas); color:var(--tinta); }
+  header { background:var(--daun); color:#fff; padding:16px; display:flex; justify-content:space-between; align-items:center; }
+  h1 { font-size:20px; margin:0; }
+  .meja { background:#fff; color:var(--daun); font-size:18px; font-weight:800; padding:6px 12px; border-radius:6px; }
+  main { max-width:600px; margin:auto; padding:16px 16px 100px; }
+  .baris { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:12px 0; border-bottom:1px solid #cfdccf; }
+  button, .tombol { font:inherit; font-weight:700; border:0; border-radius:8px; padding:10px 14px; background:var(--daun); color:#fff; }
+  input, textarea { font:inherit; width:100%; box-sizing:border-box; padding:10px; margin:12px 0; border:1px solid #a9bca9; border-radius:8px; }
+  #bawah { position:fixed; bottom:0; left:0; right:0; padding:12px; background:#fff; }
+  #bawah button { width:100%; background:var(--sambal); }
+  .tiket { background:#fff; border-left:8px solid var(--sambal); padding:12px; margin-bottom:12px; }
+  .tiket b { font-size:22px; }
+  .besar { width:100%; padding:28px; font-size:22px; }
+  #keluar { background:var(--sambal); }
+</style>
+</head>
+<body>
+<header><h1 id="judul">Pesanan warung</h1><div><span class="meja" id="label"></span> <button id="keluar" onclick="keluar()" hidden>Keluar</button></div></header>
+<main id="isi">Memuat…</main>
+<div id="bawah" hidden><button id="pesan"></button></div>
+
+<script>
+// Isi dengan URL /exec dari Apps Script
+const API_URL = 'https://script.google.com/macros/s/AKfycbyE-OYVajEAIsS-SYICSUhNDbEPeX5GLkBf_o5qfxvweCOtqlqbXpJQicG7eh7J6HuOtw/exec';
+const q = new URLSearchParams(location.search);
+const D = { dapur: q.get('page') === 'dapur', meja: parseInt(q.get('meja'), 10) || 0 };
+const $ = id => document.getElementById(id);
+const rp = n => 'Rp' + Number(n).toLocaleString('id-ID');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const server = ok => new Proxy({}, { get: (_, fn) => async (...args) => {
+  try {
+    const r = await fetch(API_URL, { method: 'POST', credentials: 'omit',
+      body: JSON.stringify({ fn, args }) });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error);
+    ok(j.data);
+  } catch (e) {
+    // Gangguan sesaat di layar dapur/kasir: coba lagi tanpa pop-up
+    if (fn === 'getPesanan' && timer) { timer = setTimeout(muatDapur, 10000); return; }
+    alert('Gagal: ' + e.message);
+    $('pesan').disabled = false;
+  }
+}});
+
+let menu = [], keranjang = {}, pin = '', timer;
+
+function tampilMenu() {
+  $('isi').innerHTML = menu.map((m, i) =>
+    `<div class="baris"><div>${esc(m.nama)}<br><small>${rp(m.harga)}</small></div>
+     <div><button onclick="ubah(${i},-1)" aria-label="Kurangi">−</button>
+     <span id="q${i}">0</span>
+     <button onclick="ubah(${i},1)" aria-label="Tambah">+</button></div></div>`).join('')
+    + '<textarea id="catatan" placeholder="Catatan, misalnya: tidak pedas"></textarea>';
+}
+
+function ubah(i, d) {
+  const id = menu[i].id;
+  keranjang[id] = Math.max((keranjang[id] || 0) + d, 0);
+  $('q' + i).textContent = keranjang[id];
+  const total = menu.reduce((t, m) => t + m.harga * (keranjang[m.id] || 0), 0);
+  $('bawah').hidden = !total;
+  $('pesan').textContent = 'Pesan sekarang, ' + rp(total);
+}
+
+$('pesan').onclick = () => {
+  $('pesan').disabled = true;
+  server(h => {
+    $('bawah').hidden = true;
+    $('isi').innerHTML = `<h2>Pesanan #${h.no} terkirim</h2>
+      <p>Total bayar <b>${rp(h.total)}</b></p>
+      <p>Silakan bayar di kasir setelah makan. Sebutkan nomor meja Anda.</p>
+      <button onclick="location.reload()">Pesan lagi</button>`;
+  }).kirimPesanan(D.meja, keranjang, $('catatan').value);
+};
+
+let tagihan = {}, sesi = 0;
+function keluar() {
+  sesi++;
+  clearTimeout(timer);
+  timer = null;
+  pin = ''; tagihan = {};
+  $('keluar').hidden = true;
+  pilihPeran();
+}
+function muatDapur() {
+  const s = sesi;
+  server(r => {
+    if (s !== sesi) return; // jawaban lama setelah keluar
+    if (r.peran !== pilihan) return alert('PIN ini bukan PIN ' + pilihan);
+    $('keluar').hidden = false;
+    const kasir = r.peran === 'kasir';
+    $('label').textContent = kasir ? 'Kasir' : 'Dapur';
+    let html;
+    if (kasir) {
+      tagihan = {};
+      r.list.forEach(p => (tagihan[p.meja] = tagihan[p.meja] || []).push(p));
+      html = Object.keys(tagihan).map(m => {
+        const ps = tagihan[m];
+        return `<div class="tiket"><b>Meja ${m}</b>` +
+          ps.map(p => `<p>#${p.no}, ${p.jam}: ${esc(p.item)} (${rp(p.total)})
+            ${p.status === 'Baru' ? '<br><small>Belum diantar</small>' : ''}</p>`).join('') +
+          `<p><b>${rp(ps.reduce((t, p) => t + p.total, 0))}</b></p>
+          <button onclick="bayar(${m})">Sudah dibayar</button></div>`;
+      }).join('');
+    } else {
+      html = r.list.map(p =>
+        `<div class="tiket"><b>Meja ${p.meja}</b> #${p.no}, ${p.jam}
+         <p>${esc(p.item)}</p><p><i>${esc(p.catatan)}</i></p>
+         <button onclick="antar(${p.no})">Sudah diantar</button></div>`).join('');
+    }
+    $('isi').innerHTML = html || (kasir ? '<p>Tidak ada tagihan.</p>' : '<p>Belum ada pesanan baru.</p>');
+    clearTimeout(timer);
+    timer = setTimeout(muatDapur, 10000);
+  }).getPesanan(pin);
+}
+const antar = no => server(muatDapur).antarPesanan(pin, no);
+function bayar(m) {
+  if (confirm('Meja ' + m + ' sudah membayar?'))
+    server(muatDapur).bayarPesanan(pin, tagihan[m].map(p => p.no));
+}
+
+let pilihan = '';
+function pilihPeran() {
+  $('label').textContent = 'Staf';
+  $('isi').innerHTML = `<p><button class="besar" onclick="mintaPin('dapur')">Dapur</button></p>
+    <p><button class="besar" onclick="mintaPin('kasir')">Kasir</button></p>`;
+}
+function mintaPin(p) {
+  pilihan = p;
+  $('label').textContent = p === 'kasir' ? 'Kasir' : 'Dapur';
+  $('isi').innerHTML = `<input id="pin" type="password" inputmode="numeric" placeholder="PIN ${p}">
+    <button id="masuk">Masuk</button> <button onclick="pilihPeran()">Kembali</button>`;
+  $('masuk').onclick = () => { pin = $('pin').value; muatDapur(); };
+  $('pin').onkeydown = e => { if (e.key === 'Enter') $('masuk').click(); };
+}
+
+if (D.dapur || !D.meja) {
+  pilihPeran();
+} else {
+  $('label').textContent = 'Meja ' + D.meja;
+  server(a => { $('judul').textContent = a.warung; menu = a.menu; tampilMenu(); }).awal();
+}
+</script>
+</body>
+</html>
