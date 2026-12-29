@@ -140,7 +140,7 @@ $('pesan').onclick = () => {
     riwayat.push({ no: h.no, total: h.total });
     try { sessionStorage.setItem('pesanan' + D.meja, JSON.stringify(riwayat)); } catch (e) {}
     $('isi').innerHTML = `<div class="kartu"><div class="ikon" style="margin:auto">👨‍🍳</div>
-      <h2>Pesanan #${h.no} sedang disiapkan</h2><p><b>${rp(h.total)}</b></p>
+      <h2>Pesanan #${h.no} Sedang Disiapkan</h2><p><b>${rp(h.total)}</b></p>
       <p>Masih ada yang mau dipesan?</p>
       <p><button class="besar" onclick="tampilMenu()">Tambah pesanan</button></p>
       <button class="besar" style="background:var(--sambal)" onclick="selesai()">Sudah cukup, selesai</button></div>`;
@@ -172,10 +172,10 @@ function struk(m) {
     <div class="rinci"><span>No. pesanan</span><span>${ps.map(p => '#' + p.no).join(', ')}</span></div>
     <hr>${ps.map(rincian).join('')}<hr>
     <div class="rinci total"><span>TOTAL</span><span>${rp(ps.reduce((t, p) => t + p.total, 0))}</span></div>
-    <hr><div class="kop">Terima kasih atas kunjungan Anda</div>
+    <hr><div class="kop">Terima kasih atas kunjungan anda</div>
     ${belum ? '<p class="noprint"><small>Ada pesanan yang belum diantar</small></p>' : ''}
-    <p class="noprint"><button onclick="cetakStruk(${m})">Cetak struk</button>
-    <button onclick="bayar(${m})">Sudah dibayar</button></p></div>`;
+    <p class="noprint"><button onclick="cetakStruk(${m})">Cetak Struk</button>
+    <button onclick="bayar(${m})">Sudah Dibayar</button></p></div>`;
 }
 
 function cetakStruk(m) {
@@ -239,9 +239,9 @@ function tampilAdmin(n) {
   let kartu = '';
   for (let m = 1; m <= n; m++) {
     const url = encodeURIComponent(dasar + '?meja=' + m);
-    kartu += `<div>Meja ${m}<img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=8&data=${url}" alt="QR Meja ${m}">Scan untuk pesan</div>`;
+    kartu += `<div>Meja ${m}<img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=8&data=${url}" alt="QR Meja ${m}">Scan Untuk Pesan</div>`;
   }
-  $('isi').innerHTML = `<div class="noprint"><label for="jumlah">Jumlah meja</label>
+  $('isi').innerHTML = `<div class="noprint"><label for="jumlah">Jumlah Meja</label>
     <input id="jumlah" type="number" min="1" max="100" value="${n}">
     <button onclick="simpanMeja()">Buat QR</button> <button onclick="print()">Cetak</button></div>
     <div class="qr">${kartu}</div>`;
@@ -256,9 +256,9 @@ function pilihPeran() {
   $('label').textContent = 'Staf';
   $('judul').textContent = 'Area Staf';
   $('isi').innerHTML = '<div class="peran">' + [
-    ['dapur', '👨‍🍳', 'Dapur', 'Siapkan pesanan'],
-    ['kasir', '💵', 'Kasir', 'Terima pembayaran'],
-    ['admin', '⚙️', 'Admin', 'Atur meja & QR']
+    ['dapur', '👨‍🍳', 'Dapur', 'Siapkan Pesanan'],
+    ['kasir', '💵', 'Kasir', 'Terima Pembayaran'],
+    ['admin', '⚙️', 'Admin', 'Atur Meja & QR']
   ].map(([p, gambar, nama, ket]) =>
     `<button onclick="mintaPin('${p}')"><span aria-hidden="true">${gambar}</span>${nama}<small>${ket}</small></button>`).join('') + '</div>';
 }
