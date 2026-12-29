@@ -180,12 +180,14 @@ function bayar(m) {
 let pilihan = '';
 function pilihPeran() {
   $('label').textContent = 'Staf';
+  $('judul').textContent = 'Area Staf';
   $('isi').innerHTML = `<p><button class="besar" onclick="mintaPin('dapur')">Dapur</button></p>
     <p><button class="besar" onclick="mintaPin('kasir')">Kasir</button></p>`;
 }
 function mintaPin(p) {
   pilihan = p;
   $('label').textContent = p === 'kasir' ? 'Kasir' : 'Dapur';
+  $('judul').textContent = p === 'kasir' ? 'Meja Pembayaran' : 'Antrean Masak';
   $('isi').innerHTML = `<input id="pin" type="password" inputmode="numeric" placeholder="PIN ${p}">
     <button id="masuk">Masuk</button> <button onclick="pilihPeran()">Kembali</button>`;
   $('masuk').onclick = () => { pin = $('pin').value; muatDapur(); };
