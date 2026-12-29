@@ -4,26 +4,50 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pesan makanan</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700;900&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
-  :root { --daun:#1f5c3f; --sambal:#c8361d; --kertas:#f3f7f2; --tinta:#17241d; }
-  body { margin:0; font-family:system-ui,sans-serif; background:var(--kertas); color:var(--tinta); }
-  header { background:var(--daun); color:#fff; padding:16px; display:flex; justify-content:space-between; align-items:center; }
-  h1 { font-size:20px; margin:0; }
-  .meja { background:#fff; color:var(--daun); font-size:18px; font-weight:800; padding:6px 12px; border-radius:6px; }
-  main { max-width:600px; margin:auto; padding:16px 16px 100px; }
-  .baris { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:12px 0; border-bottom:1px solid #cfdccf; }
-  button, .tombol { font:inherit; font-weight:700; border:0; border-radius:8px; padding:10px 14px; background:var(--daun); color:#fff; }
-  input, textarea { font:inherit; width:100%; box-sizing:border-box; padding:10px; margin:12px 0; border:1px solid #a9bca9; border-radius:8px; }
-  #bawah { position:fixed; bottom:0; left:0; right:0; padding:12px; background:#fff; }
-  #bawah button { width:100%; background:var(--sambal); }
-  .tiket { background:#fff; border-left:8px solid var(--sambal); padding:12px; margin-bottom:12px; }
+  :root { --daun:#2f5d46; --sambal:#b83a22; --kunyit:#f2b632; --kertas:#fbf3e4; --tinta:#35231a; --kayu:#6b4027; }
+  [hidden] { display:none !important; }
+  body { margin:0; font-family:Nunito,system-ui,sans-serif; color:var(--tinta); background:var(--kertas) radial-gradient(#e8d8bb 1px,transparent 1px) 0 0/18px 18px; }
+  header { background:var(--kayu); color:#fff6e6; padding:14px 16px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .tenda { height:22px; background:radial-gradient(circle at 50% 0,var(--sambal) 20px,transparent 21px) 0 0/40px 22px, radial-gradient(circle at 50% 0,#fff 20px,transparent 21px) 20px 0/40px 22px; }
+  h1, h2 { font-family:Fraunces,Georgia,serif; margin:0; }
+  h1 { font-size:22px; }
+  .meja { background:var(--kunyit); color:var(--tinta); font-weight:800; padding:6px 12px; border-radius:99px; white-space:nowrap; }
+  #hero { max-width:600px; margin:8px auto 0; padding:0 16px; text-align:center; }
+  #hero img { width:100%; height:170px; object-fit:cover; border-radius:18px; }
+  #hero svg { width:150px; }
+  main { max-width:600px; margin:auto; padding:16px 16px 110px; }
+  .baris { display:flex; align-items:center; gap:12px; background:#fff; border-radius:16px; padding:12px; margin-bottom:10px; box-shadow:0 3px 10px #6b402720; }
+  .ikon { font-size:30px; background:#fdecc3; border-radius:12px; width:52px; height:52px; display:grid; place-items:center; flex:none; }
+  .info { flex:1; font-weight:800; }
+  .info small { display:block; color:var(--sambal); }
+  .qty { display:flex; align-items:center; gap:8px; }
+  .qty button { width:36px; height:36px; padding:0; border-radius:50%; }
+  button { font:inherit; font-weight:800; border:0; border-radius:12px; padding:11px 16px; background:var(--daun); color:#fff; }
+  input, textarea { font:inherit; width:100%; box-sizing:border-box; padding:12px; margin:10px 0; border:2px solid #d9c29c; border-radius:12px; background:#fff; color:var(--tinta); }
+  #bawah { position:fixed; bottom:0; left:0; right:0; padding:12px; background:#fffaf0; box-shadow:0 -4px 16px #0002; }
+  #bawah button, .besar { width:100%; }
+  #bawah button, #keluar { background:var(--sambal); }
+  .besar { padding:22px; font-size:20px; }
+  .kartu, .tiket { background:#fff; border-radius:16px; padding:18px; margin-bottom:12px; box-shadow:0 3px 10px #6b402720; }
+  .kartu { text-align:center; }
+  .tiket { border-top:6px solid var(--sambal); }
   .tiket b { font-size:22px; }
-  .besar { width:100%; padding:28px; font-size:22px; }
-  #keluar { background:var(--sambal); }
 </style>
 </head>
 <body>
 <header><h1 id="judul">Pesanan warung</h1><div><span class="meja" id="label"></span> <button id="keluar" onclick="keluar()" hidden>Keluar</button></div></header>
+<div class="tenda"></div>
+<div id="hero" hidden>
+  <img src="banner.jpg" alt="Suasana warung" onerror="this.hidden=true; this.nextElementSibling.removeAttribute('hidden')">
+  <svg viewBox="0 0 120 90" hidden aria-hidden="true">
+    <path d="M45 8q-8 9 0 18M62 4q-8 10 0 22M79 8q-8 9 0 18" fill="none" stroke="#b89a74" stroke-width="4" stroke-linecap="round"/>
+    <path d="M14 40h96c0 25-20 42-48 42S14 65 14 40z" fill="#b83a22"/>
+    <ellipse cx="62" cy="40" rx="48" ry="9" fill="#f2b632"/>
+    <path d="M20 57h84" stroke="#fbf3e4" stroke-width="4"/>
+  </svg>
+</div>
 <main id="isi">Memuat…</main>
 <div id="bawah" hidden><button id="pesan"></button></div>
 
@@ -52,13 +76,34 @@ const server = ok => new Proxy({}, { get: (_, fn) => async (...args) => {
 
 let menu = [], keranjang = {}, pin = '', timer;
 
+const ikon = n => /kopi/i.test(n) ? '☕' : /es |teh|jus|jeruk/i.test(n) ? '🥤' : /mie|bakso|soto/i.test(n) ? '🍜'
+  : /ayam|bebek/i.test(n) ? '🍗' : /nasi/i.test(n) ? '🍛' : '🍽️';
+let riwayat = [];
+try { riwayat = JSON.parse(sessionStorage.getItem('pesanan' + D.meja)) || []; } catch (e) {}
+
 function tampilMenu() {
-  $('isi').innerHTML = menu.map((m, i) =>
-    `<div class="baris"><div>${esc(m.nama)}<br><small>${rp(m.harga)}</small></div>
-     <div><button onclick="ubah(${i},-1)" aria-label="Kurangi">−</button>
+  keranjang = {};
+  $('bawah').hidden = true;
+  $('isi').innerHTML = '<h2>Mau makan apa hari ini?</h2><br>' + menu.map((m, i) =>
+    `<div class="baris"><span class="ikon">${ikon(m.nama)}</span>
+     <div class="info">${esc(m.nama)}<small>${rp(m.harga)}</small></div>
+     <div class="qty"><button onclick="ubah(${i},-1)" aria-label="Kurangi">−</button>
      <span id="q${i}">0</span>
      <button onclick="ubah(${i},1)" aria-label="Tambah">+</button></div></div>`).join('')
-    + '<textarea id="catatan" placeholder="Catatan, misalnya: tidak pedas"></textarea>';
+    + '<textarea id="catatan" placeholder="Catatan, misalnya: tidak pedas"></textarea>'
+    + (riwayat.length ? '<button class="besar" onclick="selesai()">Sudah cukup, selesai</button>' : '');
+}
+
+function selesai() {
+  $('bawah').hidden = true;
+  const total = riwayat.reduce((t, r) => t + r.total, 0);
+  $('isi').innerHTML = `<div class="kartu"><div class="ikon" style="margin:auto">🙏</div>
+    <h2>Terima kasih, selamat makan!</h2>
+    <p>Pesanan ${riwayat.map(r => '#' + r.no).join(', ')}</p>
+    <p>Total <b>${rp(total)}</b></p>
+    <p>Setelah makan, silakan bayar di kasir dan sebutkan <b>Meja ${D.meja}</b>.</p></div>
+    <button onclick="tampilMenu()">Mau tambah lagi</button>`;
+  scrollTo(0, 0);
 }
 
 function ubah(i, d) {
@@ -73,11 +118,16 @@ function ubah(i, d) {
 $('pesan').onclick = () => {
   $('pesan').disabled = true;
   server(h => {
+    $('pesan').disabled = false;
     $('bawah').hidden = true;
-    $('isi').innerHTML = `<h2>Pesanan #${h.no} terkirim</h2>
-      <p>Total bayar <b>${rp(h.total)}</b></p>
-      <p>Silakan bayar di kasir setelah makan. Sebutkan nomor meja Anda.</p>
-      <button onclick="location.reload()">Pesan lagi</button>`;
+    riwayat.push({ no: h.no, total: h.total });
+    try { sessionStorage.setItem('pesanan' + D.meja, JSON.stringify(riwayat)); } catch (e) {}
+    $('isi').innerHTML = `<div class="kartu"><div class="ikon" style="margin:auto">👨‍🍳</div>
+      <h2>Pesanan #${h.no} sedang disiapkan</h2><p><b>${rp(h.total)}</b></p>
+      <p>Masih ada yang mau dipesan?</p>
+      <p><button class="besar" onclick="tampilMenu()">Tambah pesanan</button></p>
+      <button class="besar" style="background:var(--sambal)" onclick="selesai()">Sudah cukup, selesai</button></div>`;
+    scrollTo(0, 0);
   }).kirimPesanan(D.meja, keranjang, $('catatan').value);
 };
 
@@ -146,6 +196,7 @@ if (D.dapur || !D.meja) {
   pilihPeran();
 } else {
   $('label').textContent = 'Meja ' + D.meja;
+  $('hero').hidden = false;
   server(a => { $('judul').textContent = a.warung; menu = a.menu; tampilMenu(); }).awal();
 }
 </script>
