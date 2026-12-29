@@ -216,7 +216,7 @@ function muatDapur() {
       html = r.list.map(p =>
         `<div class="tiket"><b>Meja ${p.meja}</b> #${p.no}, ${p.jam}
          <p>${esc(p.item)}</p><p><i>${esc(p.catatan)}</i></p>
-         <button onclick="antar(${p.no})">Sudah diantar</button></div>`).join('');
+         <button onclick="antar(${p.no})">Sudah Diantar</button></div>`).join('');
     }
     $('isi').innerHTML = html || (kasir ? '<p>Tidak ada tagihan.</p>' : '<p>Belum ada pesanan baru.</p>');
     clearTimeout(timer);
