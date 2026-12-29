@@ -149,7 +149,7 @@ $('pesan').onclick = () => {
 };
 
 let tagihan = {}, sesi = 0, namaWarung = '';
-const ALAMAT = 'Graha Segovia || No.HP 081234567890'; // opsional: alamat atau nomor HP warung untuk struk
+const ALAMAT = 'Graha Segovia | No.HP 081234567890'; // opsional: alamat atau nomor HP warung untuk struk
 
 // Rincian harga per menu; kalau harga menu sudah berubah, tampilkan total per pesanan
 function rincian(p) {
@@ -172,7 +172,7 @@ function struk(m) {
     <div class="rinci"><span>No. pesanan</span><span>${ps.map(p => '#' + p.no).join(', ')}</span></div>
     <hr>${ps.map(rincian).join('')}<hr>
     <div class="rinci total"><span>TOTAL</span><span>${rp(ps.reduce((t, p) => t + p.total, 0))}</span></div>
-    <hr><div class="kop">Terima kasih atas kunjungan anda</div>
+    <hr><div class="kop">Terima kasih atas kunjungan Anda</div>
     ${belum ? '<p class="noprint"><small>Ada pesanan yang belum diantar</small></p>' : ''}
     <p class="noprint"><button onclick="cetakStruk(${m})">Cetak Struk</button>
     <button onclick="bayar(${m})">Sudah Dibayar</button></p></div>`;
