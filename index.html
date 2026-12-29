@@ -86,7 +86,7 @@ const server = ok => new Proxy({}, { get: (_, fn) => async (...args) => {
   } catch (e) {
     // Gangguan sesaat di layar dapur/kasir: coba lagi tanpa pop-up
     if (fn === 'getPesanan' && timer) { timer = setTimeout(muatDapur, 10000); return; }
-    alert('Gagal: ' + e.message);
+    alert(e.message.startsWith('Selesaikan') ? e.message : 'Gagal: ' + e.message);
     $('pesan').disabled = false;
   }
 }});
@@ -111,18 +111,43 @@ function tampilMenu() {
     + (riwayat.some(r => !r.selesai) ? '<button class="besar" onclick="selesai()">Sudah cukup, selesai</button>' : '');
 }
 
-function selesai() {
-  $('bawah').hidden = true;
-  riwayat.forEach(r => r.selesai = true);
+const simpanRiwayat = () => {
   try { sessionStorage.setItem('pesanan' + D.meja, JSON.stringify(riwayat)); } catch (e) {}
-  const total = riwayat.reduce((t, r) => t + r.total, 0);
+};
+
+function selesai() {
+  server(t => {
+    if (!t.total) return bukaLagi(); // sudah dibayar
+    riwayat.forEach(r => r.selesai = true);
+    simpanRiwayat();
+    terimaKasih(t);
+  }).selesaiPesanan(D.meja);
+}
+
+function terimaKasih(t) {
+  $('bawah').hidden = true;
   $('isi').innerHTML = `<div class="kartu"><div class="ikon" style="margin:auto">🙏</div>
     <h2>Terima kasih, selamat makan!</h2>
-    <p>Pesanan ${riwayat.map(r => '#' + r.no).join(', ')}</p>
-    <p>Total <b>${rp(total)}</b></p>
+    <p>Pesanan ${t.nomor.map(n => '#' + n).join(', ')}</p>
+    <p>Total <b>${rp(t.total)}</b></p>
     <p>Setelah makan, silakan bayar di kasir dan sebutkan <b>Meja ${D.meja}</b>.</p></div>
-    <button onclick="tampilMenu()">Tambah Pesanan</button>`;
+    <button onclick="tambahLagi()">Tambah Pesanan</button>`;
   scrollTo(0, 0);
+}
+
+// Cek ke server: menu hanya terbuka lagi kalau tagihan sudah dibayar
+function tambahLagi() {
+  server(a => {
+    menu = a.menu;
+    if (a.kunci) return alert('Selesaikan pembayaran di kasir dulu sebelum memesan lagi.');
+    bukaLagi();
+  }).awal(D.meja);
+}
+
+function bukaLagi() {
+  riwayat = [];
+  simpanRiwayat();
+  tampilMenu();
 }
 
 function ubah(i, d) {
@@ -279,7 +304,12 @@ if (D.dapur || !D.meja) {
 } else {
   $('label').textContent = 'Meja ' + D.meja;
   $('hero').hidden = false;
-  server(a => { menu = a.menu; tampilMenu(); }).awal();
+  server(a => {
+    menu = a.menu;
+    if (!a.kunci) return tampilMenu();
+    terimaKasih(a.kunci);
+    alert('Selesaikan pembayaran di kasir dulu sebelum memesan lagi.');
+  }).awal(D.meja);
 }
 </script>
 </body>
