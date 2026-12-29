@@ -38,6 +38,10 @@
   .qr div { background:#fff; border:2px dashed var(--kayu); border-radius:12px; padding:10px; text-align:center; font-weight:800; break-inside:avoid; }
   .qr img { width:100%; }
   @media print { header, .tenda, .noprint { display:none !important; } main { padding:0; } body { background:#fff; } .qr { grid-template-columns:repeat(3,1fr); } }
+  .peran { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; }
+  .peran button { background:#fff; color:var(--tinta); border-bottom:6px solid var(--sambal); border-radius:18px; padding:20px 10px; font-size:20px; box-shadow:0 3px 10px #6b402720; }
+  .peran span { display:block; font-size:64px; line-height:1.2; }
+  .peran small { display:block; font-size:13px; font-weight:400; }
 </style>
 </head>
 <body>
@@ -207,9 +211,12 @@ let pilihan = '';
 function pilihPeran() {
   $('label').textContent = 'Staf';
   $('judul').textContent = 'Area Staf';
-  $('isi').innerHTML = `<p><button class="besar" onclick="mintaPin('dapur')">Dapur</button></p>
-    <p><button class="besar" onclick="mintaPin('kasir')">Kasir</button></p>
-    <p><button class="besar" onclick="mintaPin('admin')">Admin</button></p>`;
+  $('isi').innerHTML = '<div class="peran">' + [
+    ['dapur', '👨‍🍳', 'Dapur', 'Siapkan pesanan'],
+    ['kasir', '💵', 'Kasir', 'Terima pembayaran'],
+    ['admin', '⚙️', 'Admin', 'Atur meja & QR']
+  ].map(([p, gambar, nama, ket]) =>
+    `<button onclick="mintaPin('${p}')"><span aria-hidden="true">${gambar}</span>${nama}<small>${ket}</small></button>`).join('') + '</div>';
 }
 function mintaPin(p) {
   pilihan = p;
