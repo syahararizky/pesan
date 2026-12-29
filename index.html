@@ -51,6 +51,9 @@
   .rinci span:last-child { text-align:right; }
   .total { font-weight:700; font-size:17px; }
   @media print { .cetak-struk .struk:not(.cetak) { display:none; } .struk { box-shadow:none; } }
+  dialog { border:0; border-top:8px solid var(--sambal); border-radius:18px; padding:22px; width:min(300px,80vw); text-align:center; color:var(--tinta); background:var(--kertas); }
+  dialog::backdrop { background:#0008; }
+  dialog .batal { background:#8a7a6c; }
 </style>
 </head>
 <body>
@@ -86,10 +89,22 @@ const server = ok => new Proxy({}, { get: (_, fn) => async (...args) => {
   } catch (e) {
     // Gangguan sesaat di layar dapur/kasir: coba lagi tanpa pop-up
     if (fn === 'getPesanan' && timer) { timer = setTimeout(muatDapur, 10000); return; }
-    alert(e.message.startsWith('Selesaikan') ? e.message : 'Gagal: ' + e.message);
+    popup(e.message.startsWith('Selesaikan') ? e.message : 'Gagal: ' + e.message);
     $('pesan').disabled = false;
   }
 }});
+
+// Popup sendiri, tanpa alamat situs. Kalau "ya" diisi, muncul tombol Batal dan Ya
+function popup(teks, ya) {
+  const d = document.createElement('dialog');
+  d.innerHTML = `<h2>Warung Zayn</h2><p>${esc(teks)}</p>` +
+    (ya ? '<button class="batal">Batal</button> <button class="ok">Ya</button>' : '<button class="ok">Mengerti</button>');
+  d.querySelector('.ok').onclick = () => { d.close(); if (ya) ya(); };
+  if (ya) d.querySelector('.batal').onclick = () => d.close();
+  d.onclose = () => d.remove();
+  document.body.appendChild(d);
+  d.showModal();
+}
 
 let menu = [], keranjang = {}, pin = '', timer;
 
@@ -139,7 +154,7 @@ function terimaKasih(t) {
 function tambahLagi() {
   server(a => {
     menu = a.menu;
-    if (a.kunci) return alert('Selesaikan pembayaran di kasir dulu sebelum memesan lagi.');
+    if (a.kunci) return popup('Selesaikan pembayaran di kasir dulu sebelum memesan lagi.');
     bukaLagi();
   }).awal(D.meja);
 }
@@ -230,7 +245,7 @@ function muatDapur() {
   }
   server(r => {
     if (s !== sesi) return; // jawaban lama setelah keluar
-    if (r.peran !== pilihan) return alert('PIN ini bukan PIN ' + pilihan);
+    if (r.peran !== pilihan) return popup('PIN ini bukan PIN ' + pilihan);
     $('keluar').hidden = false;
     const kasir = r.peran === 'kasir';
     $('label').textContent = kasir ? 'Kasir' : 'Dapur';
@@ -252,8 +267,8 @@ function muatDapur() {
 }
 const antar = no => server(muatDapur).antarPesanan(pin, no);
 function bayar(m) {
-  if (confirm('Meja ' + m + ' sudah membayar?'))
-    server(muatDapur).bayarPesanan(pin, tagihan[m].map(p => p.no));
+  const nomor = tagihan[m].map(p => p.no);
+  popup('Meja ' + m + ' sudah membayar?', () => server(muatDapur).bayarPesanan(pin, nomor));
 }
 
 function muatAdmin() {
@@ -308,7 +323,7 @@ if (D.dapur || !D.meja) {
     menu = a.menu;
     if (!a.kunci) return tampilMenu();
     terimaKasih(a.kunci);
-    alert('Selesaikan pembayaran di kasir dulu sebelum memesan lagi.');
+    popup('Selesaikan pembayaran di kasir dulu sebelum memesan lagi.');
   }).awal(D.meja);
 }
 </script>
