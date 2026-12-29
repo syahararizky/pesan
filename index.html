@@ -42,6 +42,15 @@
   .peran button { background:#fff; color:var(--tinta); border-bottom:6px solid var(--sambal); border-radius:18px; padding:20px 10px; font-size:20px; box-shadow:0 3px 10px #6b402720; }
   .peran span { display:block; font-size:64px; line-height:1.2; }
   .peran small { display:block; font-size:13px; font-weight:400; }
+  .struk { max-width:320px; margin:0 auto 16px; background:#fff; color:#000; padding:18px; font:14px/1.5 'Courier New',monospace; box-shadow:0 3px 12px #0003; }
+  .struk h2 { font:700 20px 'Courier New',monospace; text-transform:uppercase; }
+  .struk hr { border:0; border-top:1px dashed #000; }
+  .kop { text-align:center; }
+  .rinci { display:flex; justify-content:space-between; gap:12px; }
+  .rinci small { display:block; }
+  .rinci span:last-child { text-align:right; }
+  .total { font-weight:700; font-size:17px; }
+  @media print { .cetak-struk .struk:not(.cetak) { display:none; } .struk { box-shadow:none; } }
 </style>
 </head>
 <body>
@@ -61,7 +70,7 @@
 
 <script>
 // Isi dengan URL /exec dari Apps Script
-const API_URL = 'https://script.google.com/macros/s/AKfycbw5vxUhApQfsyWuLs129Y0RV2hWS1_ARJZ0hBdA-4iXx7TLR7yZ9rZJ6G95OVeLL0fWsA/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbyE-OYVajEAIsS-SYICSUhNDbEPeX5GLkBf_o5qfxvweCOtqlqbXpJQicG7eh7J6HuOtw/exec';
 const q = new URLSearchParams(location.search);
 const D = { dapur: q.get('page') === 'dapur', meja: parseInt(q.get('meja'), 10) || 0 };
 const $ = id => document.getElementById(id);
@@ -139,17 +148,59 @@ $('pesan').onclick = () => {
   }).kirimPesanan(D.meja, keranjang, $('catatan').value);
 };
 
-let tagihan = {}, sesi = 0;
+let tagihan = {}, sesi = 0, namaWarung = '';
+const ALAMAT = ''; // opsional: alamat atau nomor HP warung untuk struk
+
+// Rincian harga per menu; kalau harga menu sudah berubah, tampilkan total per pesanan
+function rincian(p) {
+  const baris = String(p.item).split(', ').map(t => {
+    const c = t.match(/^(\d+)x (.+)$/);
+    const m = c && menu.find(x => x.nama === c[2]);
+    return m ? { teks: m.nama, ket: c[1] + ' x ' + rp(m.harga), jml: c[1] * m.harga } : null;
+  });
+  const cocok = baris.every(Boolean) && baris.reduce((t, b) => t + b.jml, 0) === p.total;
+  return (cocok ? baris : [{ teks: p.item, ket: '', jml: p.total }]).map(b =>
+    `<div class="rinci"><span>${esc(b.teks)}<small>${b.ket}</small></span><span>${rp(b.jml)}</span></div>`).join('');
+}
+
+function struk(m) {
+  const ps = tagihan[m];
+  const belum = ps.some(p => p.status === 'Baru');
+  return `<div class="struk" id="struk${m}">
+    <div class="kop"><h2>${esc(namaWarung)}</h2>${esc(ALAMAT)}<div>STRUK PEMBAYARAN</div></div>
+    <div class="rinci"><span>Meja ${m}</span><span>${new Date().toLocaleDateString('id-ID')}</span></div>
+    <div class="rinci"><span>No. pesanan</span><span>${ps.map(p => '#' + p.no).join(', ')}</span></div>
+    <hr>${ps.map(rincian).join('')}<hr>
+    <div class="rinci total"><span>TOTAL</span><span>${rp(ps.reduce((t, p) => t + p.total, 0))}</span></div>
+    <hr><div class="kop">Terima kasih atas kunjungan Anda</div>
+    ${belum ? '<p class="noprint"><small>Ada pesanan yang belum diantar</small></p>' : ''}
+    <p class="noprint"><button onclick="cetakStruk(${m})">Cetak struk</button>
+    <button onclick="bayar(${m})">Sudah dibayar</button></p></div>`;
+}
+
+function cetakStruk(m) {
+  const el = $('struk' + m);
+  el.classList.add('cetak');
+  document.body.classList.add('cetak-struk');
+  print();
+  el.classList.remove('cetak');
+  document.body.classList.remove('cetak-struk');
+}
+
 function keluar() {
   sesi++;
   clearTimeout(timer);
   timer = null;
-  pin = ''; tagihan = {};
+  pin = ''; tagihan = {}; namaWarung = '';
   $('keluar').hidden = true;
   pilihPeran();
 }
 function muatDapur() {
   const s = sesi;
+  if (pilihan === 'kasir' && !namaWarung) {
+    server(a => { namaWarung = a.warung; menu = a.menu; if (s === sesi) muatDapur(); }).awal();
+    return;
+  }
   server(r => {
     if (s !== sesi) return; // jawaban lama setelah keluar
     if (r.peran !== pilihan) return alert('PIN ini bukan PIN ' + pilihan);
@@ -160,14 +211,7 @@ function muatDapur() {
     if (kasir) {
       tagihan = {};
       r.list.forEach(p => (tagihan[p.meja] = tagihan[p.meja] || []).push(p));
-      html = Object.keys(tagihan).map(m => {
-        const ps = tagihan[m];
-        return `<div class="tiket"><b>Meja ${m}</b>` +
-          ps.map(p => `<p>#${p.no}, ${p.jam}: ${esc(p.item)} (${rp(p.total)})
-            ${p.status === 'Baru' ? '<br><small>Belum diantar</small>' : ''}</p>`).join('') +
-          `<p><b>${rp(ps.reduce((t, p) => t + p.total, 0))}</b></p>
-          <button onclick="bayar(${m})">Sudah dibayar</button></div>`;
-      }).join('');
+      html = Object.keys(tagihan).map(struk).join('');
     } else {
       html = r.list.map(p =>
         `<div class="tiket"><b>Meja ${p.meja}</b> #${p.no}, ${p.jam}
